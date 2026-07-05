@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PGI CORE</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --sky-0:#f0f6ff; --sky-1:#e4eeff; --sky-2:#c7daff; --sky-3:#93b4f7;
+        --sky-4:#5b8dee; --sky-5:#2563eb; --sky-6:#1a4ec4; --sky-dk:#0f2d6e;
+        --glass-bg:rgba(255,255,255,0.55);
+        --glass-border:rgba(255,255,255,0.75);
+        --glass-shadow:0 8px 32px rgba(37,99,235,0.10),0 2px 8px rgba(37,99,235,0.06);
+        --ink:#0c1a3a; --ink-2:#3a4d72; --ink-3:#7890b8; --ink-4:#b0c0d8;
+        --line:rgba(147,180,247,0.30);
+        --r:10px; --r-sm:6px; --r-lg:16px; --r-xl:22px;
+        --red:#dc2626; --green:#16a34a;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Sora',sans-serif;min-height:100vh;color:var(--ink);background:linear-gradient(160deg,#deeaff 0%,#f0f6ff 40%,#e8f2ff 70%,#dde8fb 100%);background-attachment:fixed;}
+
+    .top-chrome{position:sticky;top:0;z-index:200;background:rgba(240,246,255,0.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--glass-border);box-shadow:0 1px 0 rgba(255,255,255,0.8) inset,0 4px 20px rgba(37,99,235,0.08);}
+    .identity-row{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:72px;gap:20px;}
+    .brand-block{display:flex;align-items:center;gap:14px;}
+    .brand-mark{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--sky-5) 0%,var(--sky-6) 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(37,99,235,0.35),inset 0 1px 0 rgba(255,255,255,0.3);flex-shrink:0;}
+    .brand-mark svg{width:26px;height:26px;}
+    .brand-text-name{font-size:1.15em;font-weight:800;letter-spacing:-0.02em;line-height:1.05;color:var(--ink);}
+    .brand-text-sub{font-size:0.60em;font-weight:600;color:var(--sky-4);letter-spacing:0.18em;text-transform:uppercase;margin-top:2px;}
+    .clock-wrap{text-align:right;flex-shrink:0;}
+    .clock-time{font-family:'DM Mono',monospace;font-size:1.25em;font-weight:500;color:var(--ink);letter-spacing:0.06em;line-height:1;}
+    .clock-date{font-size:0.63em;color:var(--ink-3);margin-top:2px;}
+
+    .nav-bar{max-width:1340px;margin:20px auto 0;padding:0 32px;}
+    .nav-pills{display:inline-flex;gap:2px;background:rgba(255,255,255,0.85);border:1px solid var(--glass-border);border-radius:99px;padding:4px;box-shadow:var(--glass-shadow),inset 0 1px 0 rgba(255,255,255,0.9);}
+    .nav-pill{padding:8px 22px;border:none;background:transparent;font-family:'Sora',sans-serif;font-size:0.82em;font-weight:600;color:var(--ink-2);border-radius:99px;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+    .nav-pill:hover{color:var(--ink);background:rgba(255,255,255,0.70);}
+    .nav-pill.active{background:linear-gradient(135deg,var(--sky-5) 0%,var(--sky-6) 100%);color:white;box-shadow:0 2px 10px rgba(37,99,235,0.30),inset 0 1px 0 rgba(255,255,255,0.2);}
+
+    .page{display:none;position:relative;z-index:1;}
+    .page.active{display:block;}
+    .page-inner{max-width:1340px;margin:0 auto;padding:28px 32px 52px;}
+    .page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;gap:16px;flex-wrap:wrap;}
+    .page-title{font-size:1.5em;font-weight:800;color:var(--ink);letter-spacing:-0.03em;line-height:1.1;}
+    .page-subtitle{font-size:0.8em;color:var(--ink-3);margin-top:5px;}
+    .section-label{font-size:0.68em;font-weight:700;text-transform:uppercase;letter-spacing:0.10em;color:var(--ink-3);margin-bottom:12px;}
+
+    .tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:32px;}
+    .tool-card{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px 16px 18px;background:rgba(255,255,255,0.85);border:1px solid var(--glass-border);border-radius:var(--r-lg);box-shadow:var(--glass-shadow),inset 0 1px 0 rgba(255,255,255,0.9);text-decoration:none;cursor:pointer;transition:all 0.2s;}
+    .tool-card:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(37,99,235,0.14),0 4px 12px rgba(37,99,235,0.08),inset 0 1px 0 rgba(255,255,255,0.9);border-color:rgba(255,255,255,0.9);}
+    .tool-icon{width:42px;height:42px;background:linear-gradient(135deg,rgba(255,255,255,0.9) 0%,rgba(228,238,255,0.8) 100%);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:1.3em;border:1px solid rgba(147,180,247,0.3);box-shadow:0 2px 6px rgba(37,99,235,0.10);}
+    .tool-name{font-size:0.83em;font-weight:700;color:var(--ink);line-height:1.3;}
+    .tool-url{font-size:0.66em;color:var(--ink-3);word-break:break-all;line-height:1.3;}
+    .tool-del{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:rgba(220,38,38,0.10);border:none;color:var(--red);font-size:0.72em;display:none;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;}
+    .tool-card:hover .tool-del{display:flex;}
+    .tool-del:hover{background:var(--red);color:#fff;}
+    .tool-badge{position:absolute;top:8px;right:8px;font-size:0.55em;font-weight:700;color:var(--sky-4);background:rgba(147,180,247,0.18);padding:2px 6px;border-radius:99px;letter-spacing:0.04em;}
+    .tool-card:hover .tool-badge{display:none;}
+
+    .add-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:112px;background:rgba(255,255,255,0.45);border:1.5px dashed rgba(91,141,238,0.45);border-radius:var(--r-lg);cursor:pointer;transition:all 0.2s;color:var(--sky-5);}
+    .add-card:hover{background:rgba(255,255,255,0.75);border-color:var(--sky-5);transform:translateY(-3px);}
+    .add-card .plus{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--sky-5) 0%,var(--sky-6) 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.2em;font-weight:600;box-shadow:0 4px 12px rgba(37,99,235,0.3);}
+    .add-card .add-label{font-size:0.76em;font-weight:700;}
+
+    .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(14,30,80,0.35);backdrop-filter:blur(8px);z-index:500;align-items:center;justify-content:center;padding:20px;}
+    .modal-backdrop.open{display:flex;}
+    @keyframes popIn{from{opacity:0;transform:scale(0.94) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    .modal-box{background:rgba(240,246,255,0.92);backdrop-filter:blur(28px) saturate(180%);border:1px solid var(--glass-border);border-radius:var(--r-xl);box-shadow:0 24px 60px rgba(14,30,80,0.20),inset 0 1px 0 rgba(255,255,255,0.95);animation:popIn 0.18s ease;width:100%;max-width:440px;overflow:hidden;max-height:88vh;display:flex;flex-direction:column;}
+    .modal-head{padding:17px 22px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+    .modal-head h3{font-size:0.93em;font-weight:800;color:var(--ink);}
+    .modal-close{width:27px;height:27px;background:rgba(199,218,255,0.40);border:none;border-radius:50%;cursor:pointer;font-size:0.85em;display:flex;align-items:center;justify-content:center;color:var(--ink-3);transition:all 0.15s;}
+    .modal-close:hover{background:rgba(220,38,38,0.12);color:var(--red);}
+    .modal-body{padding:18px 22px 22px;overflow-y:auto;}
+    .field-group{margin-bottom:15px;}
+    .field-label{font-size:0.70em;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;display:block;}
+    .field-input{width:100%;padding:10px 13px;border-radius:var(--r-sm);border:1px solid var(--line);background:rgba(255,255,255,0.75);font-family:'Sora',sans-serif;font-size:0.85em;color:var(--ink);outline:none;transition:border-color 0.15s;}
+    .field-input:focus{border-color:var(--sky-5);background:#fff;}
+    .icon-row{display:flex;gap:8px;align-items:center;}
+    .icon-row .field-input{flex-shrink:0;width:70px;text-align:center;font-size:1.3em;}
+    .emoji-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:8px;max-height:110px;overflow-y:auto;padding:8px;background:rgba(255,255,255,0.5);border-radius:var(--r-sm);border:1px solid var(--line);}
+    .emoji-opt{font-size:1.1em;background:transparent;border:none;cursor:pointer;border-radius:6px;padding:4px 0;transition:background 0.12s;}
+    .emoji-opt:hover{background:rgba(147,180,247,0.30);}
+    .cat-toggle{display:flex;gap:8px;}
+    .cat-btn{flex:1;padding:9px;border-radius:var(--r-sm);border:1px solid var(--line);background:rgba(255,255,255,0.6);font-family:'Sora',sans-serif;font-size:0.78em;font-weight:700;color:var(--ink-2);cursor:pointer;transition:all 0.15s;}
+    .cat-btn.active{background:linear-gradient(135deg,var(--sky-5) 0%,var(--sky-6) 100%);color:#fff;border-color:transparent;}
+    .modal-actions{display:flex;gap:10px;margin-top:6px;}
+    .btn-save{flex:1;padding:11px;border-radius:var(--r-sm);border:none;background:linear-gradient(135deg,var(--sky-5) 0%,var(--sky-6) 100%);color:#fff;font-family:'Sora',sans-serif;font-size:0.85em;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(37,99,235,0.30);transition:transform 0.12s;}
+    .btn-save:hover{transform:translateY(-1px);}
+    .btn-cancel{padding:11px 18px;border-radius:var(--r-sm);border:1px solid var(--line);background:rgba(255,255,255,0.6);color:var(--ink-2);font-family:'Sora',sans-serif;font-size:0.85em;font-weight:700;cursor:pointer;}
+    .field-hint{font-size:0.65em;color:var(--ink-3);margin-top:5px;}
+
+    .qr-body{text-align:center;padding:20px 22px 24px;}
+    .qr-body .qtext{font-size:0.78em;color:var(--ink-3);margin-bottom:16px;}
+    #qrCanvas{display:inline-block;padding:12px;background:white;border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--glass-shadow);}
+
+    footer{text-align:center;padding:20px 32px 28px;font-size:0.60em;font-weight:600;color:var(--sky-3);letter-spacing:0.14em;text-transform:uppercase;position:relative;z-index:1;}
+
+    .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:99px;font-size:0.78em;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:all 0.25s;z-index:600;}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+    @media(max-width:700px){
+        .identity-row{padding:0 14px;height:60px;}
+        .nav-bar{padding:0 14px;}
+        .brand-mark{width:36px;height:36px;border-radius:9px;}
+        .brand-mark svg{width:20px;height:20px;}
+        .brand-text-name{font-size:0.95em;}
+        .brand-text-sub{font-size:0.52em;}
+        .clock-time{font-size:0.82em;}
+        .clock-date{font-size:0.52em;}
+        .page-inner{padding:14px 12px 40px;}
+        .nav-pill{padding:6px 14px;font-size:0.74em;}
+        .tool-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
+        .tool-card{padding:15px 12px 14px;}
+    }
+</style>
+</head>
+<body>
+
+<header class="top-chrome">
+    <div class="identity-row">
+        <div class="brand-block">
+            <div class="brand-mark">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 7l9 5 9-5M12 12v10" stroke="white" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+                <div class="brand-text-name">PGI CORE</div>
+                <div class="brand-text-sub">Pusat Gadai Indonesia</div>
+            </div>
+        </div>
+        <div class="clock-wrap">
+            <div class="clock-time" id="clockTime">00:00:00</div>
+            <div class="clock-date" id="clockDate">—</div>
+        </div>
+    </div>
+</header>
+
+<div class="nav-bar">
+    <nav class="nav-pills">
+        <button class="nav-pill active" id="navLinks" onclick="switchPage('links')">PGI Center</button>
+        <button class="nav-pill" id="navSenku" onclick="switchPage('senku')">SENKU</button>
+    </nav>
+</div>
+
+<!-- PGI Center -->
+<div class="page active" id="pageLinks">
+    <div class="page-inner">
+        <div class="page-header">
+            <div>
+                <div class="page-title">PGI Center</div>
+                <div class="page-subtitle">Akses cepat tools dan sistem operasional</div>
+            </div>
+        </div>
+        <div class="section-label">Tools</div>
+        <div class="tool-grid" id="gridLinks"></div>
+    </div>
+</div>
+
+<!-- SENKU -->
+<div class="page" id="pageSenku">
+    <div class="page-inner">
+        <div class="page-header">
+            <div>
+                <div class="page-title">SENKU</div>
+                <div class="page-subtitle">Sentral Kepala Unit — akses sistem manajemen</div>
+            </div>
+        </div>
+        <div class="section-label">Sistem Internal</div>
+        <div class="tool-grid" id="gridSenku"></div>
+    </div>
+</div>
+
+<footer>&copy; PGI CORE — Pusat Gadai Indonesia</footer>
+
+<!-- Modal tambah link -->
+<div class="modal-backdrop" id="addModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>Tambah Link Baru</h3>
+            <button class="modal-close" onclick="closeAddModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="field-group">
+                <label class="field-label">Kategori</label>
+                <div class="cat-toggle">
+                    <button type="button" class="cat-btn" id="catBtnLinks" onclick="setCategory('links')">PGI Center</button>
+                    <button type="button" class="cat-btn" id="catBtnSenku" onclick="setCategory('senku')">SENKU</button>
+                </div>
+            </div>
+            <div class="field-group">
+                <label class="field-label">Judul</label>
+                <input type="text" class="field-input" id="inpTitle" placeholder="Contoh: Aplikasi Kasir">
+            </div>
+            <div class="field-group">
+                <label class="field-label">Keterangan</label>
+                <input type="text" class="field-input" id="inpDesc" placeholder="Contoh: kasir.pugindo.com">
+            </div>
+            <div class="field-group">
+                <label class="field-label">Link URL</label>
+                <input type="text" class="field-input" id="inpUrl" placeholder="https://...">
+            </div>
+            <div class="field-group">
+                <label class="field-label">Icon</label>
+                <div class="icon-row">
+                    <input type="text" class="field-input" id="inpIcon" placeholder="🐾" maxlength="4">
+                    <div class="field-hint">Pilih dari galeri atau ketik/paste emoji sendiri</div>
+                </div>
+                <div class="emoji-grid" id="emojiGrid"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeAddModal()">Batal</button>
+                <button class="btn-save" onclick="saveLink()">Simpan Link</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QR Modal -->
+<div class="modal-backdrop" id="qrModal">
+    <div class="modal-box" style="max-width:320px;">
+        <div class="modal-head">
+            <h3>Download Device Info</h3>
+            <button class="modal-close" onclick="document.getElementById('qrModal').classList.remove('open')">✕</button>
+        </div>
+        <div class="qr-body">
+            <div class="qtext">Scan QR code ini untuk download aplikasi Device Info</div>
+            <div id="qrCanvas"></div>
+            <div style="margin-top:14px;font-size:0.68em;color:var(--ink-4);word-break:break-all;line-height:1.5;">apkpure.com/id/device-info-system-cpu-info</div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ---------- Jam ---------- */
+const MN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const DN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+function tickClock(){
+    const now=new Date();
+    document.getElementById('clockTime').textContent=now.toTimeString().slice(0,8);
+    document.getElementById('clockDate').textContent=`${DN[now.getDay()]}, ${now.getDate()} ${MN[now.getMonth()]} ${now.getFullYear()}`;
+}
+tickClock(); setInterval(tickClock,1000);
+
+/* ---------- Navigasi halaman ---------- */
+function switchPage(page){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-pill').forEach(b=>b.classList.remove('active'));
+    document.getElementById('page'+page.charAt(0).toUpperCase()+page.slice(1)).classList.add('active');
+    document.getElementById('nav'+page.charAt(0).toUpperCase()+page.slice(1)).classList.add('active');
+}
+
+/* ---------- Data link default ---------- */
+const DEFAULT_LINKS = {
+    links: [
+        {icon:'🦊', title:'Pugindo', desc:'gadai.pugindo.com', url:'https://gadai.pugindo.com/dashboard'},
+        {icon:'🦒', title:'Jadwal', desc:'Jadwal Shift dan Piket', url:'https://docs.google.com/spreadsheets/d/157GvXY_z4QNeqxqIr0TfXppIdgCLHmk97g5MxD8Md00/edit?gid=0#gid=0'},
+        {icon:'🐧', title:'Survey', desc:'survey.pusatgadai.id', url:'https://survey.pusatgadai.id/?cabang=BDG026#step-1'},
+        {icon:'🦋', title:'Linktree Outlet', desc:'linktr.ee/outletpgi', url:'https://linktr.ee/outletpgi'},
+        {icon:'🐊', title:'Device Info App', desc:'Scan QR untuk download', special:'qr'},
+    ],
+    senku: [
+        {icon:'🐑', title:'HRIS PGI', desc:'approval.pgindonesia.com', url:'https://approval.pgindonesia.com/'},
+        {icon:'🦏', title:'GA (Inventory)', desc:'ga.pgindonesia.com', url:'https://ga.pgindonesia.com/'},
+    ]
+};
+
+const EMOJI_SET = ['🦊','🦒','🐧','🦎','🦉','🦋','🐊','🐸','🐑','🦏','🦩','🦚','🐱','🐢','🦁','🐯','🐼','🐨','🐮','🐷','🐵','🦄','🐝','🦉','🐢','🦅','🦆','🦜','🐿️','🦔'];
+
+let CUSTOM_LINKS = [];
+try{
+    CUSTOM_LINKS = JSON.parse(localStorage.getItem('pgicore_custom_links') || '[]');
+}catch(e){ CUSTOM_LINKS = []; }
+
+function persistLinks(){
+    try{ localStorage.setItem('pgicore_custom_links', JSON.stringify(CUSTOM_LINKS)); }
+    catch(e){ showToast('Gagal menyimpan (penyimpanan browser penuh/diblokir)'); }
+}
+
+/* ---------- Render grid ---------- */
+function renderGrid(category, gridId){
+    const grid = document.getElementById(gridId);
+    grid.innerHTML = '';
+    const defaults = DEFAULT_LINKS[category] || [];
+    const customs = CUSTOM_LINKS.filter(l => l.category === category);
+
+    defaults.forEach(item => grid.appendChild(buildCard(item, false, null)));
+    customs.forEach(item => grid.appendChild(buildCard(item, true, item.id)));
+
+    const addCard = document.createElement('div');
+    addCard.className = 'add-card';
+    addCard.onclick = () => openAddModal(category);
+    addCard.innerHTML = `<div class="plus">+</div><div class="add-label">Tambah Link</div>`;
+    grid.appendChild(addCard);
+}
+
+function buildCard(item, isCustom, customId){
+    const el = document.createElement(item.special ? 'div' : 'a');
+    el.className = 'tool-card';
+    if(item.special === 'qr'){
+        el.style.cursor = 'pointer';
+        el.onclick = showQR;
+    } else {
+        el.href = item.url;
+        el.target = '_blank';
+        el.rel = 'noopener';
+    }
+    const badge = isCustom ? `<div class="tool-badge">baru</div>` : '';
+    const del = isCustom ? `<button class="tool-del" onclick="deleteLink(event,'${customId}')">✕</button>` : '';
+    el.innerHTML = `
+        ${badge}${del}
+        <div class="tool-icon">${item.icon}</div>
+        <div class="tool-name">${escapeHtml(item.title)}</div>
+        <div class="tool-url">${escapeHtml(item.desc || '')}</div>
+    `;
+    return el;
+}
+
+function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+}
+
+function deleteLink(evt, id){
+    evt.preventDefault();
+    evt.stopPropagation();
+    if(!confirm('Hapus link ini?')) return;
+    CUSTOM_LINKS = CUSTOM_LINKS.filter(l => l.id !== id);
+    persistLinks();
+    renderAll();
+    showToast('Link dihapus');
+}
+
+function renderAll(){
+    renderGrid('links', 'gridLinks');
+    renderGrid('senku', 'gridSenku');
+}
+renderAll();
+
+/* ---------- Modal tambah link ---------- */
+let currentCategory = 'links';
+
+function buildEmojiGrid(){
+    const grid = document.getElementById('emojiGrid');
+    grid.innerHTML = EMOJI_SET.map(e => `<button type="button" class="emoji-opt" onclick="pickEmoji('${e}')">${e}</button>`).join('');
+}
+buildEmojiGrid();
+
+function pickEmoji(e){
+    document.getElementById('inpIcon').value = e;
+}
+
+function setCategory(cat){
+    currentCategory = cat;
+    document.getElementById('catBtnLinks').classList.toggle('active', cat === 'links');
+    document.getElementById('catBtnSenku').classList.toggle('active', cat === 'senku');
+}
+
+function openAddModal(cat){
+    setCategory(cat || 'links');
+    document.getElementById('inpTitle').value = '';
+    document.getElementById('inpDesc').value = '';
+    document.getElementById('inpUrl').value = '';
+    document.getElementById('inpIcon').value = '';
+    document.getElementById('addModal').classList.add('open');
+}
+function closeAddModal(){
+    document.getElementById('addModal').classList.remove('open');
+}
+
+function saveLink(){
+    const title = document.getElementById('inpTitle').value.trim();
+    const desc = document.getElementById('inpDesc').value.trim();
+    let url = document.getElementById('inpUrl').value.trim();
+    const icon = document.getElementById('inpIcon').value.trim() || '🔗';
+
+    if(!title || !url){
+        showToast('Judul dan Link URL wajib diisi');
+        return;
+    }
+    if(!/^https?:\/\//i.test(url)){
+        url = 'https://' + url;
+    }
+
+    CUSTOM_LINKS.push({
+        id: 'c' + Date.now(),
+        category: currentCategory,
+        icon, title, desc, url
+    });
+    persistLinks();
+    renderAll();
+    closeAddModal();
+    showToast('Link berhasil ditambahkan');
+}
+
+/* ---------- Toast ---------- */
+let toastTimer;
+function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------- QR Modal ---------- */
+let _qrGenerated = false;
+function showQR(){
+    document.getElementById('qrModal').classList.add('open');
+    if(!_qrGenerated){
+        _qrGenerated = true;
+        new QRCode(document.getElementById('qrCanvas'), {
+            text: 'https://apkpure.com/id/device-info-system-cpu-info/com.ytheekshana.deviceinfo',
+            width: 200, height: 200,
+            colorDark: '#0c1a3a', colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    }
+}
+document.querySelectorAll('.modal-backdrop').forEach(m=>{
+    m.addEventListener('click', function(e){ if(e.target === this) this.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
